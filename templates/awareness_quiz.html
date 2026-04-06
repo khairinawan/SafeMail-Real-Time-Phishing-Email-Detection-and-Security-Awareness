@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Phishing Awareness Quiz - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Phishing Awareness Quiz</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Test Your Knowledge</h2>
+
+        <form id="quiz-form">
+            <div class="card">
+                <h3>1. What is a common sign of a phishing email?</h3>
+                <label><input type="radio" name="q1" value="a"> Urgent language demanding immediate action</label><br>
+                <label><input type="radio" name="q1" value="b"> Personalized greeting with your name</label><br>
+                <label><input type="radio" name="q1" value="c"> Official-looking logo</label>
+            </div>
+
+            <div class="card">
+                <h3>2. What should you do if you receive a suspicious email?</h3>
+                <label><input type="radio" name="q2" value="a"> Click the link to verify</label><br>
+                <label><input type="radio" name="q2" value="b"> Delete it and report to IT</label><br>
+                <label><input type="radio" name="q2" value="c"> Forward it to colleagues</label>
+            </div>
+
+            <div class="card">
+                <h3>3. Which link is MOST suspicious?</h3>
+                <label><input type="radio" name="q3" value="a"> https://shopee.com.my/order</label><br>
+                <label><input type="radio" name="q3" value="b"> https://bit.ly/shopee-login</label><br>
+                <label><input type="radio" name="q3" value="c"> https://help.shopee.com</label>
+            </div>
+
+            <button type="button" class="btn" onclick="checkQuiz()">Submit Quiz</button>
+        </form>
+
+        <div id="quiz-result" style="display: none; margin-top: 24px;" class="card"></div>
+
+        <a href="/awareness" class="btn btn-secondary" style="margin-top: 16px;">Back to Awareness</a>
+    </div>
+</div>
+
+<script>
+function checkQuiz() {
+    const q1 = document.querySelector('input[name="q1"]:checked')?.value;
+    const q2 = document.querySelector('input[name="q2"]:checked')?.value;
+    const q3 = document.querySelector('input[name="q3"]:checked')?.value;
+    let score = 0;
+    if (q1 === 'a') score++;
+    if (q2 === 'b') score++;
+    if (q3 === 'b') score++;
+    const result = document.getElementById('quiz-result');
+    result.style.display = 'block';
+    result.innerHTML = '<h3>Your Score: ' + score + '/3</h3>' +
+        (score === 3 ? '<p style="color: green;">Great job! You have good phishing awareness.</p>' :
+         '<p>Review the awareness content and try again to improve your knowledge.</p>');
+}
+</script>
+{% endblock %}

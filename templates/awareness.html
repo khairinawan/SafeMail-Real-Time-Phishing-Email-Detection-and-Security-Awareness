@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Security Awareness - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Security Awareness Screen</span>
+    </div>
+    <div class="window-body awareness-page">
+        <h2 style="color: #ee4d2d;">Phishing Awareness Information</h2>
+
+        <div class="awareness-categories">
+            {% for category in categories %}
+            <a href="#{{ category.anchor }}" class="awareness-category">
+                {{ category.label }}
+            </a>
+            {% endfor %}
+        </div>
+
+        {% for category in categories %}
+        <div id="{{ category.anchor }}" class="card" style="margin-top: 24px;">
+            <h3>{{ category.label }}</h3>
+            {% if category.is_video %}
+            {% if category["items"] %}
+            <div class="video-grid">
+                {% for v in category["items"] %}
+                <div class="video-card">
+                    <a href="{{ v.watch_url if v.watch_url else '#' }}" class="video-link" target="_blank" rel="noopener noreferrer">
+                        {% if v.thumbnail_url %}
+                        <img src="{{ v.thumbnail_url }}" alt="{{ v.title }} thumbnail" class="video-thumb" loading="lazy">
+                        {% else %}
+                        <div class="video-thumb-placeholder">No thumbnail</div>
+                        {% endif %}
+                        <div class="video-title">{{ v.title }}</div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p>No videos available yet in this category.</p>
+            {% endif %}
+            {% else %}
+            {% if category["items"] %}
+            {% for m in category["items"] %}
+            <div style="margin-bottom: 16px;">
+                <h4>{{ m.title }}</h4>
+                {# Normalize common pasted "<br>" representations into real newlines for display. #}
+                <div class="awareness-text">{{ ((m.content or '').strip()
+                    |replace('&amp;lt;br&amp;gt;', '\n')
+                    |replace('&lt;br&gt;', '\n')
+                    |replace('&lt;br/&gt;', '\n')
+                    |replace('&lt;br /&gt;', '\n')
+                    |replace('&#60;br&#62;', '\n')
+                    |replace('&#60;br/&#62;', '\n')
+                    |replace('&#60;br /&#62;', '\n')
+                    |replace('<br />', '\n')
+                    |replace('<br/>', '\n')
+                    |replace('<br>', '\n')
+                    |e) }}</div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No content available yet in this category.</p>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Email Analysis - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Email Analysis Screen</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Email Analysis</h2>
+
+        <div class="card">
+            <p><strong>Sender:</strong> {{ log.sender or 'Unknown' }}</p>
+            <p><strong>Subject:</strong> {{ log.subject or 'No subject' }}</p>
+        </div>
+
+        <div class="card">
+            <h3>Indicators</h3>
+            {% if reasons %}
+            <ul class="indicators-list">
+                {% for r in reasons %}
+                <li>{{ r }}</li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>No indicators detected.</p>
+            {% endif %}
+        </div>
+
+        <p>
+            <span class="status-tag {{ 'phishing' if log.is_phishing and not log.marked_safe else 'safe' }}">
+                Status: {{ 'PHISHING' if log.is_phishing and not log.marked_safe else 'SAFE' }}
+            </span>
+            {% if log.escalated %}
+            <span class="status-tag escalated">Escalated</span>
+            {% endif %}
+        </p>
+
+        {% if log.content %}
+        <div class="card">
+            <h3>Email Content</h3>
+            <pre style="white-space: pre-wrap; font-size: 0.9rem;">{{ log.content[:1000] }}{{ '...' if log.content|length > 1000 else '' }}</pre>
+        </div>
+        {% endif %}
+
+        <form method="POST" style="display: flex; gap: 12px; margin-top: 20px;">
+            <button type="submit" name="action" value="escalate" class="btn btn-secondary" {% if log.escalated %}disabled{% endif %}>
+                {% if log.escalated %}Already Escalated{% else %}Escalate{% endif %}
+            </button>
+            <button type="submit" name="action" value="mark_safe" class="btn btn-blue">Mark as Safe</button>
+        </form>
+
+        <a href="/dashboard" class="btn btn-secondary" style="margin-top: 16px;">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

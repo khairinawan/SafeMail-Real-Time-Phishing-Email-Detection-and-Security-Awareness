@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}User Management - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">User Management Screen</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">User Management</h2>
+        <p>Manage accounts that can access SafeMail.</p>
+
+        <div class="card">
+            <h3>Add New User</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required placeholder="e.g. new.employee">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Set a temporary password">
+                </div>
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role">
+                        <option value="employee">Employee</option>
+                        <option value="admin">IT Staff (Admin)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-blue">+ Create User</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Existing Users</h3>
+            {% if users %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{{ 'IT Staff' if u.role == 'admin' else 'Employee' }}</td>
+                        <td>{{ u.created_at[:16] if u.created_at else '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_user_edit', user_id=u.id) }}" class="btn btn-secondary">Edit</a>
+                            <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this user?');">
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="id" value="{{ u.id }}">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No users found.</p>
+            {% endif %}
+        </div>
+
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}
+

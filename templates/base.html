@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafeMail{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <a href="/" class="logo-link">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="SafeMail" class="logo" onerror="this.style.display='none'">
+                <h1>SafeMail</h1>
+            </a>
+            <p class="tagline">Real-Time Phishing Email Detection and Security Awareness System</p>
+            <nav>
+                <a href="/" class="nav-link">Home</a>
+                {% if session.get('user_id') %}
+                    {% if session.get('role') != 'admin' %}
+                        <a href="/report-email" class="nav-link">Report Email</a>
+                    {% endif %}
+                    <a href="/awareness" class="nav-link">Security Awareness</a>
+                    {% if session.get('role') == 'admin' %}
+                        <a href="/admin/awareness" class="nav-link">Content Management</a>
+                        <a href="/report" class="nav-link">Reports</a>
+                        <a href="/admin/settings" class="nav-link">Settings</a>
+                        <a href="/admin/users" class="nav-link">User Management</a>
+                    {% else %}
+                        <a href="/my-results" class="nav-link">My Results</a>
+                    {% endif %}
+                    <a href="/logout" class="nav-link">Logout ({{ session.get('username') }})</a>
+                    <span class="nav-badge {{ 'badge-admin' if session.get('role') == 'admin' else 'badge-employee' }}">
+                        {{ 'IT Staff' if session.get('role') == 'admin' else 'Employee' }}
+                    </span>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-link">Log In</a>
+                    <a href="{{ url_for('signup') }}" class="nav-link">Sign Up</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="flash-msg {{ category or 'info' }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SafeMail | Final Year Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

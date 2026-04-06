@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Detect Email - SafeMail{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Quick Email Scan</h2>
+    <p>Paste email content to detect potential phishing.</p>
+
+    <form method="POST" action="/detect">
+        <div class="form-group">
+            <label for="sender">Sender (optional)</label>
+            <input type="text" id="sender" name="sender" placeholder="e.g. noreply@shopee.com">
+        </div>
+        <div class="form-group">
+            <label for="subject">Subject (optional)</label>
+            <input type="text" id="subject" name="subject" placeholder="e.g. Verify your account">
+        </div>
+        <div class="form-group">
+            <label for="email_content">Email Content *</label>
+            <textarea id="email_content" name="email_content" required placeholder="Paste the full email body here..."></textarea>
+        </div>
+        <button type="submit" class="btn">Scan Email</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">{{ 'IT Staff Dashboard Screen' if is_admin else 'My Dashboard' }}</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Dashboard</h2>
+        <p>Welcome, {{ session.get('username') }}. Logged in as <strong>{{ 'IT Staff' if is_admin else 'Employee' }}</strong>.</p>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="number">{{ stats.total }}</div>
+                <div class="label">Total Emails Analyzed</div>
+            </div>
+            <div class="stat-card suspicious">
+                <div class="number">{{ stats.phishing }}</div>
+                <div class="label">Suspicious Emails</div>
+            </div>
+            <div class="stat-card safe">
+                <div class="number">{{ stats.safe }}</div>
+                <div class="label">Safe Emails</div>
+            </div>
+            {% if is_admin and user_count is not none %}
+            <div class="stat-card total">
+                <div class="number">{{ user_count }}</div>
+                <div class="label">Total Users</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card" style="margin-bottom: 30px;">
+            <h2 style="font-size: 1.1rem; color: #ee4d2d; margin-top: 0;">Phishing Reports (Last 12 Months)</h2>
+            {% if monthly_trend and monthly_trend.months %}
+                <p style="margin-top: 0; color:#666;">Distribution of phishing reports by month.</p>
+                <div class="chart-wrap">
+                    <canvas id="monthlyPhishingChart"></canvas>
+                </div>
+            {% else %}
+                <p>No phishing trend data available yet.</p>
+            {% endif %}
+        </div>
+
+        {% if is_admin and alerts %}
+        <div class="alerts-section">
+            <h3>High-Risk Alerts</h3>
+            {% for alert in alerts %}
+            <div class="alert-item">
+                <span class="alert-dot"></span>
+                <span>Alert: {{ 'Malicious' if alert.risk_level == 'HIGH' else 'Suspicious' }} Email #{{ alert.id }}</span>
+                <a href="{{ url_for('admin_email_analysis', log_id=alert.id) }}" class="btn btn-secondary" style="margin-left: auto;">View Details</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="card">
+            <h2>{{ 'Recent Scans (All Users)' if is_admin else 'My Recent Scans' }}</h2>
+            {% if recent %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th>Result</th>
+                        {% if is_admin %}
+                        <th>Action</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in recent %}
+                    <tr>
+                        <td>{{ log.created_at[:16] if log.created_at else '-' }}</td>
+                        <td>{{ log.sender or '-' }}</td>
+                        <td>{{ (log.subject or '-')[:40] }}{{ '...' if log.subject and log.subject|length > 40 else '' }}</td>
+                        <td>
+                            <span class="badge {{ 'badge-danger' if log.is_phishing else 'badge-success' }}">
+                                {{ 'Phishing' if log.is_phishing else 'Safe' }}
+                            </span>
+                        </td>
+                        {% if is_admin %}
+                        <td><a href="{{ url_for('admin_email_analysis', log_id=log.id) }}">Analyze</a></td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No scans yet. <a href="/report-email">Report your first email</a>.</p>
+            {% endif %}
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            {% if not is_admin %}
+            <a href="/report-email" class="btn">Report Email</a>
+            {% endif %}
+            <a href="/awareness" class="btn btn-secondary">Security Awareness</a>
+            {% if is_admin %}
+            <a href="/report" class="btn btn-secondary">Generate Reports</a>
+            <a href="/admin/awareness" class="btn btn-secondary">Content Management</a>
+            <a href="/admin/settings" class="btn btn-secondary">Settings</a>
+            <a href="/admin/users" class="btn btn-secondary">User Management</a>
+            {% else %}
+            <a href="/my-results" class="btn btn-secondary">My Results</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if monthly_trend and monthly_trend.months %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function () {
+        const labels = {{ monthly_trend.months | tojson }};
+        const phishingCounts = {{ monthly_trend.phishing_counts | tojson }};
+
+        const ctx = document.getElementById('monthlyPhishingChart');
+        if (!ctx) return;
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Phishing Reports',
+                    data: phishingCounts,
+                    borderColor: '#ffffff',
+                    borderWidth: 2,
+                    backgroundColor: [
+                        '#ee4d2d', '#dc3545', '#fd7e14', '#ffc107',
+                        '#28a745', '#20c997', '#17a2b8', '#007bff',
+                        '#6f42c1', '#e83e8c', '#6c757d', '#343a40'
+                    ].slice(0, labels.length)
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}
+

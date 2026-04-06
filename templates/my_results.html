@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Results - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">My Scan Results</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">My Results</h2>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="number">{{ stats.total }}</div>
+                <div class="label">Total Scans</div>
+            </div>
+            <div class="stat-card phishing">
+                <div class="number">{{ stats.phishing }}</div>
+                <div class="label">Phishing Emails</div>
+            </div>
+            <div class="stat-card safe">
+                <div class="number">{{ stats.safe }}</div>
+                <div class="label">Safe Emails</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Scan History</h3>
+            {% if logs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sender</th>
+                        <th>Subject</th>
+                        <th>Result</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.created_at[:16] if log.created_at else '-' }}</td>
+                        <td>{{ log.sender or '-' }}</td>
+                        <td>{{ (log.subject or '-')[:40] }}{{ '...' if log.subject and log.subject|length > 40 else '' }}</td>
+                        <td><span class="badge {{ 'badge-danger' if log.is_phishing else 'badge-success' }}">{{ 'Phishing' if log.is_phishing else 'Safe' }}</span></td>
+                        <td><a href="{{ url_for('detection_result', log_id=log.id) }}">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No scans yet. <a href="/report-email">Report your first email</a>.</p>
+            {% endif %}
+        </div>
+
+        <a href="/report-email" class="btn">Report New Email</a>
+    </div>
+</div>
+{% endblock %}
+

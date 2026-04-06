@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Scan Email - SafeMail{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Scan Email Content</h2>
+    <p>Paste the email content below to check if it might be a phishing attempt. You can also add the sender and subject for better detection.</p>
+
+    <form method="POST">
+        <div class="form-group">
+            <label for="sender">Sender (optional)</label>
+            <input type="text" id="sender" name="sender" placeholder="e.g. noreply@shopee.com">
+        </div>
+        <div class="form-group">
+            <label for="subject">Subject (optional)</label>
+            <input type="text" id="subject" name="subject" placeholder="e.g. Verify your account">
+        </div>
+        <div class="form-group">
+            <label for="email_content">Email Content *</label>
+            <textarea id="email_content" name="email_content" required placeholder="Paste the full email body here..."></textarea>
+        </div>
+        <button type="submit" class="btn">Scan Email</button>
+    </form>
+
+    {% if result %}
+    <div class="result-box {{ 'phishing' if is_phishing else 'safe' }}">
+        <h3>{{ result }}</h3>
+        {% if reasons %}
+        <ul class="reasons-list">
+            {% for reason in reasons %}
+            <li>{{ reason }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

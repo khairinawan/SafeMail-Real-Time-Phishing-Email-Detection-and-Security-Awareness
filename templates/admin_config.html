@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}System Configuration - SafeMail{% endblock %}
+
+{% block content %}
+<h2 style="color: #ee4d2d;">System Configuration</h2>
+<p>Configure phishing detection keywords. One keyword per line.</p>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="phishing_keywords">Phishing Keywords</label>
+            <textarea id="phishing_keywords" name="phishing_keywords" rows="15" placeholder="urgent&#10;click here&#10;verify your account&#10;...">{{ phishing_keywords }}</textarea>
+            <small>These keywords trigger a phishing alert when found in email content. Add one keyword per line.</small>
+        </div>
+        <button type="submit" class="btn">Save Configuration</button>
+    </form>
+</div>
+
+<a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+{% endblock %}

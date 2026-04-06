@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Phishing Detection Result - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Phishing Detection Result Screen</span>
+    </div>
+    <div class="window-body">
+        {% if is_phishing %}
+        <div class="result-banner phishing">
+            <h2>PHISHING DETECTED</h2>
+            <p class="risk-level">Risk Level: {{ risk_level }}</p>
+        </div>
+
+        <div class="reasons-section">
+            <h3>Reasons Identified</h3>
+            <ul class="reasons-list">
+                {% for reason in reasons %}
+                <li>{{ reason }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="recommended-actions">
+            <h3>Recommended Action</h3>
+            <ul>
+                <li>Delete the email immediately.</li>
+                <li>Do not click on any links.</li>
+                <li>Report to IT staff if received at work.</li>
+                <li>Do not provide any personal information.</li>
+            </ul>
+        </div>
+        {% else %}
+        <div class="result-banner safe">
+            <h2>EMAIL APPEARS SAFE</h2>
+            <p class="risk-level">No obvious phishing indicators detected.</p>
+        </div>
+        <p>However, always remain cautious with emails asking for personal information. When in doubt, verify with the sender through official channels.</p>
+        {% endif %}
+
+        <div class="email-details">
+            <h3>Email Details</h3>
+            <p><strong>Sender:</strong> {{ log.sender or '-' }}</p>
+            <p><strong>Subject:</strong> {{ log.subject or '-' }}</p>
+            <p><strong>Date:</strong> {{ log.created_at[:16] if log.created_at else '-' }}</p>
+            <div class="form-group" style="margin-top: 12px;">
+                <label>Uploaded Email Content</label>
+                <textarea class="paste-area" readonly>{{ (log.content or log.content_preview or '') }}</textarea>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+            <a href="/report-email" class="btn">Report Another Email</a>
+            {% if session.get('user_id') %}
+            <a href="/my-results" class="btn btn-secondary">View My Results</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

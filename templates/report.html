@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Reports - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Generate Report</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Reports</h2>
+
+        <form method="GET" class="card">
+            <h3>Select Report Options</h3>
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Date From</label>
+                    <input type="date" name="date_from" value="{{ date_from or '' }}">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label>Date To</label>
+                    <input type="date" name="date_to" value="{{ date_to or '' }}">
+                </div>
+                <button type="submit" class="btn">Generate</button>
+                <a href="/report/export?date_from={{ date_from or '' }}&date_to={{ date_to or '' }}" class="btn btn-secondary">Export CSV</a>
+            </div>
+        </form>
+
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="number">{{ stats.total }}</div>
+                <div class="label">Total Scans</div>
+            </div>
+            <div class="stat-card phishing">
+                <div class="number">{{ stats.phishing }}</div>
+                <div class="label">Phishing Detected</div>
+            </div>
+            <div class="stat-card suspicious">
+                <div class="number">{{ stats.suspicious|default(0) }}</div>
+                <div class="label">Suspicious</div>
+            </div>
+            <div class="stat-card safe">
+                <div class="number">{{ stats.safe }}</div>
+                <div class="label">Safe</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Scan History</h3>
+            {% if logs %}
+            <div class="table-responsive report-table-responsive">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Sender</th>
+                            <th>Reported By</th>
+                            <th>Subject</th>
+                            <th>Result</th>
+                            <th>Risk</th>
+                            <th>Escalated</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at[:16] if log.created_at else '-' }}</td>
+                            <td>{{ log.sender or '-' }}</td>
+                            <td>{{ log.reported_by or '-' }}</td>
+                            <td>{{ (log.subject or '-')[:35] }}{{ '...' if log.subject and log.subject|length > 35 else '' }}</td>
+                            <td><span class="badge {{ 'badge-danger' if log.is_phishing else 'badge-success' }}">{{ 'Phishing' if log.is_phishing else 'Safe' }}</span></td>
+                            <td>{{ log.risk_level or '-' }}</td>
+                            <td>
+                                {% if log.escalated %}
+                                <span class="badge badge-warning">Escalated</span>
+                                {% else %}-{% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{{ url_for('admin_email_analysis', log_id=log.id) }}" class="btn btn-secondary btn-report">Analyze</a>
+                                    <form method="POST" action="{{ url_for('admin_email_delete', log_id=log.id) }}" style="display:inline;" onsubmit="return confirm('Delete this email log?');">
+                                        <input type="hidden" name="date_from" value="{{ date_from or '' }}">
+                                        <input type="hidden" name="date_to" value="{{ date_to or '' }}">
+                                        <button type="submit" class="btn btn-danger btn-report">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p>No scan records.</p>
+            {% endif %}
+        </div>
+
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

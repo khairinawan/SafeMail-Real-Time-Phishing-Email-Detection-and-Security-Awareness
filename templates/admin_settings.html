@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Settings - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Settings Screen</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Settings</h2>
+
+        <div class="settings-section">
+            <h3>System Settings</h3>
+            <form method="POST">
+                <div class="form-group">
+                    <label for="detection_sensitivity">Detection Sensitivity</label>
+                    <select id="detection_sensitivity" name="detection_sensitivity">
+                        <option value="low" {{ 'selected' if detection_sensitivity == 'low' }}>Low</option>
+                        <option value="medium" {{ 'selected' if detection_sensitivity == 'medium' }}>Medium</option>
+                        <option value="high" {{ 'selected' if detection_sensitivity == 'high' }}>High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alert_threshold">Alert Threshold</label>
+                    <select id="alert_threshold" name="alert_threshold">
+                        <option value="low" {{ 'selected' if alert_threshold == 'low' }}>Low</option>
+                        <option value="medium" {{ 'selected' if alert_threshold == 'medium' }}>Medium</option>
+                        <option value="high" {{ 'selected' if alert_threshold == 'high' }}>High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="phishing_keywords">Phishing Keywords (one per line)</label>
+                    <textarea id="phishing_keywords" name="phishing_keywords" rows="12">{{ phishing_keywords }}</textarea>
+                </div>
+                <button type="submit" class="btn">Save Settings</button>
+            </form>
+        </div>
+
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

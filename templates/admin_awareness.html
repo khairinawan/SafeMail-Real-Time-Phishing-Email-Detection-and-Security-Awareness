@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Content Management - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Content Management Screen</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Awareness Content Management</h2>
+
+        <div class="content-mgmt-buttons">
+            <a href="#add-form" class="btn btn-blue">+ Add New Content</a>
+            <a href="#materials" class="btn">✔ Edit Content</a>
+        </div>
+
+        <div id="add-form" class="card">
+            <h3>Add New Section</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required placeholder="e.g. New Security Tip">
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea name="content" rows="6" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Sort Order</label>
+                    <input type="number" name="sort_order" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select name="category" required>
+                        <option value="phishing general knowledge" selected>Phishing General Knowledge</option>
+                        <option value="informative videos">Informative Videos</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-blue">+ Add New Content</button>
+            </form>
+        </div>
+
+        <div id="materials" class="card">
+            <h3>Existing Content</h3>
+            {% for m in materials %}
+            <div style="padding: 16px 0; border-bottom: 1px solid #eee;">
+                <strong>{{ m.title }}</strong>
+                <span class="badge" style="margin-left: 10px; background: #f1f3f5; color: #495057;">
+                    {{ m.category_label }}
+                </span>
+                <p class="content-preview">{{ m.content[:150] }}...</p>
+                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <a href="{{ url_for('admin_awareness_edit', material_id=m.id) }}" class="btn btn-secondary">Edit</a>
+                    <form method="POST" style="display: inline;">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="id" value="{{ m.id }}">
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this content?')">Delete Content</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not materials %}
+            <p>No content yet. Add new content above.</p>
+            {% endif %}
+        </div>
+
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Report Suspicious Email - SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">Report Suspicious Email Screen</span>
+    </div>
+    <div class="window-body">
+        {% if error %}
+        <div class="error-msg">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="form-group">
+                <label for="email_content">Paste Email Content Here</label>
+                <textarea id="email_content" name="email_content" class="paste-area" placeholder="Paste the suspicious email content here..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="sender">Sender (optional)</label>
+                <input type="text" id="sender" name="sender" placeholder="e.g. noreply@shopee.com">
+            </div>
+            <div class="form-group">
+                <label for="subject">Subject (optional)</label>
+                <input type="text" id="subject" name="subject" placeholder="e.g. Verify your account">
+            </div>
+
+            <button type="submit" class="btn">Analyze Email</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

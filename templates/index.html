@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}SafeMail{% endblock %}
+
+{% block content %}
+<div class="window">
+    <div class="window-header">
+        <div class="window-controls">
+            <span class="red"></span>
+            <span class="yellow"></span>
+            <span class="green"></span>
+        </div>
+        <span class="window-title">SafeMail</span>
+    </div>
+    <div class="window-body">
+        <h2 style="color: #ee4d2d;">Welcome to SafeMail</h2>
+        <p>
+            Your trusted solution for real-time phishing detection and email security awareness.
+            Stay protected against malicious emails and online threats.
+        </p>
+
+        <p>Sign in or create an account to get started.</p>
+
+        <div class="home-buttons">
+            <a href="{{ url_for('login') }}" class="btn">Log In</a>
+            <a href="{{ url_for('signup') }}" class="btn btn-secondary">Sign Up</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
